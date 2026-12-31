@@ -3114,7 +3114,10 @@ async function onMessageCreate(message) {
     }
 
     // Jalur B: obrolan di main-chat tanpa panggilan langsung. Antrean debounce memastikan satu burst = satu evaluasi.
-    if (isMainChatChannel(message.channel.id)) queueMainChatEval(keywordMention);
+    // Pesan yang jelas ditujukan ke bot lain (tag / "aeden ...") tidak boleh diserobot.
+    const addressedToPeer =
+      message.mentions?.users?.some((u) => u.bot && u.id !== client.user?.id) || /^\s*aeden\b/i.test(rawContent);
+    if (isMainChatChannel(message.channel.id) && !addressedToPeer) queueMainChatEval(keywordMention);
   } catch (error) {
     logError("DISCORD", "Message error:", error);
   }
