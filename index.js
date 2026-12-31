@@ -2985,9 +2985,27 @@ function isDirectToCels(message, rawContent) {
 
 const handledMessageIds = new Set();
 
+// Di server selain GUILD_ID (mis. server kedua), Cels hanya menjawab panggilan langsung:
+// tanpa nimbrung otonom, perintah owner, atau ingatan main chat.
+async function replyInOtherGuild(message) {
+  const rawContent = (message.content || "").trim();
+  if (message.author.bot || !rawContent || !isDirectToCels(message, rawContent)) return;
+  const userId = message.author.id;
+  const isOwner = userId === OWNER_ID;
+  if (!isOwner && !cooldowns.ready(`user:${userId}`, LIMITS.userCooldownMs)) return;
+
+  const result = await askCels(cleanName(getDisplayName(message)), rawContent, buildContext(userId, false), isOwner);
+  if (result.status === "ok") await safeReply(message, result.text);
+  else {
+    logWarn("AI", `Gemini gagal merespons di server lain: ${result.reason}`);
+    await safeReply(message, random(FALLBACK_LINES));
+  }
+}
+
 async function onMessageCreate(message) {
   try {
-    if (!message.guild || message.guild.id !== GUILD_ID) return;
+    if (!message.guild) return;
+    if (message.guild.id !== GUILD_ID) return await replyInOtherGuild(message);
 
     // Bot lain (mis. Aeden) hanya jadi konteks. Pesan Cels sendiri dan semua bot TIDAK PERNAH memicu respons
     // (tidak ada loop bot-to-bot, dan interjection Cels tidak diproses ulang sebagai pesan manusia).
