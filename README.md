@@ -2,7 +2,7 @@
 
 ## 1. Persiapan
 
-- Gunakan Node.js 20.x (sesuai `package.json`).
+- Gunakan Node.js 22.12 atau lebih baru (sesuai `package.json`).
 - Upload `index.js` dan `package.json` ke repository GitHub yang terhubung ke Railway.
 - Pastikan bot memiliki izin melihat/mengirim pesan pada channel teks dan izin Connect pada voice channel.
 - Aktifkan **Message Content Intent** di Discord Developer Portal.

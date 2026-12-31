@@ -3310,7 +3310,7 @@ async function onInteraction(interaction) {
     }
 
     if (name === "memory") {
-      await interaction.reply({ content: `🧠 **Memory Cels tentang ${userName}**\n\n${memories.formatFacts(userId)}`, flags: EPHEMERAL });
+      await interaction.reply({ content: truncate(`🧠 **Memory Cels tentang ${userName}**\n\n${memories.formatFacts(userId)}`, 1900), flags: EPHEMERAL });
       return;
     }
 
@@ -3330,13 +3330,13 @@ async function onInteraction(interaction) {
 
     if (name === "diary") {
       const entries = diary.list(8).map((entry) => `• ${entry.text}`).join("\n");
-      await interaction.reply(`📖 **CELS' DIARY**\n\n${entries || "Diary masih kosong..."}`);
+      await interaction.reply(truncate(`📖 **CELS' DIARY**\n\n${entries || "Diary masih kosong..."}`, 1900));
       return;
     }
 
     if (name === "lore") {
       const entries = lore.list(10).map((entry) => `• ${entry.text}`).join("\n");
-      await interaction.reply(`🌌 **SERVER LORE**\n\n${entries || "Belum ada sejarah. Server masih terlalu normal."}`);
+      await interaction.reply(truncate(`🌌 **SERVER LORE**\n\n${entries || "Belum ada sejarah. Server masih terlalu normal."}`, 1900));
       return;
     }
 
